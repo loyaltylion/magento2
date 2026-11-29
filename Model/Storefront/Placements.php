@@ -23,7 +23,7 @@ class Placements
     public const ORDER_CONFIRMATION = 'order_confirmation';
 
     private const PREFIX = 'loyaltylion/storefront/';
-    private const DEFAULT_URL_KEY = 'loyalty';
+    public const DEFAULT_URL_KEY = 'loyalty';
 
     public function __construct(
         private readonly ScopeConfigInterface $scopeConfig,

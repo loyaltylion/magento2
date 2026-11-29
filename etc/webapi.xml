@@ -7,4 +7,16 @@
             <resource ref="Loyaltylion_Core::config"/>
         </resources>
     </route>
+    <route url="/V1/loyaltylion/websites/:websiteId/loyalty-page" method="PUT">
+        <service class="Loyaltylion\Core\Api\LoyaltyPageManagementInterface" method="save"/>
+        <resources>
+            <resource ref="Loyaltylion_Core::config"/>
+        </resources>
+    </route>
+    <route url="/V1/loyaltylion/websites/:websiteId/loyalty-page" method="GET">
+        <service class="Loyaltylion\Core\Api\LoyaltyPageManagementInterface" method="get"/>
+        <resources>
+            <resource ref="Loyaltylion_Core::config"/>
+        </resources>
+    </route>
 </routes>

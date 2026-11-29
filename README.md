@@ -14,6 +14,9 @@ Magento 2.4.4 and later, PHP 8.1 and later.
 - **Shows the loyalty program on the storefront.** Every page loads LoyaltyLion's SDK and signs the shopper in to
   it. It works on Luma and on Hyvä. A headless storefront reads the same signed proof from GraphQL
   (`customer { loyaltylion_auth { customer_id email date token } }`).
+- **Serves the loyalty page** once the merchant creates it in LoyaltyLion, which turns it on through the module at
+  the address they chose there (or under Stores > Configuration > LoyaltyLion). It is off until then. A website
+  already connected when the store upgraded keeps the page it had.
 - **Puts a claimed free product in the cart** at no charge, if the website turns that on. The SDK reads the cart
   wherever it is shown, for the Cart rewards block and points estimates.
 - **Makes room for LoyaltyLion on the checkout's payment step**, where members can redeem points and apply rewards,

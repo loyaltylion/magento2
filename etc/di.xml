@@ -2,6 +2,7 @@
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
     <preference for="Loyaltylion\Core\Api\ConnectionManagementInterface" type="Loyaltylion\Core\Model\ConnectionManagement"/>
+    <preference for="Loyaltylion\Core\Api\LoyaltyPageManagementInterface" type="Loyaltylion\Core\Model\LoyaltyPageManagement"/>
     <type name="Magento\Quote\Model\QuoteManagement">
         <plugin name="loyaltylion_check_reward_lines" type="Loyaltylion\Core\Plugin\CheckRewardLinesBeforeOrder"/>
     </type>

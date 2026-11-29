@@ -24,6 +24,9 @@ class Capabilities
     /** Takes a website's connection settings from LoyaltyLion, so nobody pastes them in */
     public const CONNECTION_SETUP = 'connection_setup';
 
+    /** Turns the loyalty page on at the address the merchant chose in LoyaltyLion, and reports where it is */
+    public const LOYALTY_PAGE_SETUP = 'loyalty_page_setup';
+
     /** Tells LoyaltyLion when a customer subscribes to the newsletter */
     public const NEWSLETTER_SIGNUP = 'newsletter_signup';
 
@@ -63,6 +66,7 @@ class Capabilities
             self::CONNECTION_SETUP,
             self::CUSTOMER_GROUP,
             self::CUSTOMER_TIER,
+            self::LOYALTY_PAGE_SETUP,
             self::NEWSLETTER_SIGNUP,
             self::ORDER_ITEMS,
             self::OUTBOX,

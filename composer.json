@@ -45,6 +45,7 @@
     "magento/module-backend": "*",
     "magento/module-catalog": "*",
     "magento/module-checkout": "*",
+    "magento/module-cms": "*",
     "magento/module-config": "*",
     "magento/module-configurable-product": "*",
     "magento/module-cron": "*",
@@ -57,6 +58,7 @@
     "magento/module-sales-rule": "*",
     "magento/module-store": "*",
     "magento/module-theme": "*",
+    "magento/module-url-rewrite": "*",
     "magento/module-widget": "*"
   },
   "suggest": {
