@@ -8,9 +8,10 @@ use Loyaltylion\Core\Model\Storefront\Placements;
 use Magento\Checkout\Block\Checkout\LayoutProcessorInterface;
 
 /**
- * Adds the element LoyaltyLion's SDK draws its Cart rewards block into, beside
- * the discount code form in the payment step. A checkout that has no such step
- * (a one-step checkout add-on) is left as it is.
+ * Adds the element LoyaltyLion's SDK draws its Cart rewards block into, in the
+ * payment step above the payment methods, so it comes before the Place Order
+ * button inside the chosen method. A checkout that has no such step (a
+ * one-step checkout add-on) is left as it is.
  */
 class AddCartRewards implements LayoutProcessorInterface
 {
@@ -29,12 +30,12 @@ class AddCartRewards implements LayoutProcessorInterface
         }
 
         $steps = $jsLayout['components']['checkout']['children']['steps']['children'] ?? [];
-        if (!isset($steps['billing-step']['children']['payment']['children']['afterMethods']['children'])) {
+        if (!isset($steps['billing-step']['children']['payment']['children']['beforeMethods']['children'])) {
             return $jsLayout;
         }
 
         $billing = &$jsLayout['components']['checkout']['children']['steps']['children']['billing-step'];
-        $billing['children']['payment']['children']['afterMethods']['children']['loyaltylion-cart-rewards'] = [
+        $billing['children']['payment']['children']['beforeMethods']['children']['loyaltylion-cart-rewards'] = [
             'component' => 'Loyaltylion_Core/js/view/cart-rewards',
             'sortOrder' => 0,
         ];
