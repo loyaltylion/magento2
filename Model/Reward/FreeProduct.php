@@ -141,12 +141,20 @@ class FreeProduct
     public function hasLines(Quote $quote): bool
     {
         foreach ($quote->getAllVisibleItems() as $item) {
-            if ($this->claimOf($item) !== null) {
+            if ($this->isLine($item)) {
                 return true;
             }
         }
 
         return false;
+    }
+
+    /**
+     * Whether a cart line is a claimed free product.
+     */
+    public function isLine(Item $item): bool
+    {
+        return $this->claimOf($item) !== null;
     }
 
     /**

@@ -8,6 +8,9 @@
     <type name="Hyva\Theme\Service\Navigation">
         <plugin name="loyaltylion_loyalty_page_link" type="Loyaltylion\Core\Plugin\AddLoyaltyPageToHyvaMenu"/>
     </type>
+    <type name="Magento\Checkout\Block\Cart\Item\Renderer">
+        <plugin name="loyaltylion_fixed_reward_line" type="Loyaltylion\Core\Plugin\Cart\FixedRewardLine"/>
+    </type>
     <type name="Magento\Checkout\CustomerData\Cart">
         <plugin name="loyaltylion_guest_cart_id" type="Loyaltylion\Core\Plugin\CustomerData\GuestCartId"/>
     </type>
