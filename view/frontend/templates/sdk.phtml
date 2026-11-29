@@ -22,9 +22,16 @@ ob_start();
     var token = "<?= $escaper->escapeJs($connection->siteToken) ?>";
     var started = false;
     var waiting = [];
+    // The customer the SDK was last handed, as id and email.
+    var handedOver = null;
+
+    function customerOf(packet) {
+        return packet ? JSON.stringify(packet.customer) : null;
+    }
 
     function start(packet) {
         started = true;
+        handedOver = customerOf(packet);
         window.loyaltylion.init(
             packet ? { token: token, customer: packet.customer, auth: packet.auth } : { token: token }
         );
@@ -37,10 +44,15 @@ ob_start();
     // The SDK settles what a shopper may do, and what belongs in their cart,
     // as it starts. So for a signed-in customer it waits for the store to say
     // who they are, rather than start as a guest who signs in a moment later.
+    // Hyvä announces every section on each reload, after any change to the
+    // cart too, and authenticating again redraws every LoyaltyLion element on
+    // the page, which drops a cart they are reading. So the SDK is told only
+    // when the shopper is someone else: a sign-in or a changed email.
     function know(shopper) {
         if (!started) {
             start(shopper.packet);
-        } else if (shopper.packet) {
+        } else if (shopper.packet && customerOf(shopper.packet) !== handedOver) {
+            handedOver = customerOf(shopper.packet);
             window.loyaltylion.authenticateCustomer(shopper.packet);
         }
     }
