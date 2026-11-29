@@ -1,4 +1,18 @@
 <?php
-/** @var \Magento\Framework\View\Element\Template $block */
+/**
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\View\Helper\SecureHtmlRenderer $secureRenderer
+ */
+$inAccount = (bool) $block->getData('in_account');
 ?>
-<div class="loyaltylion-page" data-lion-integrated-page></div>
+<div class="loyaltylion-page<?= $inAccount ? ' loyaltylion-page--account' : '' ?>" data-lion-integrated-page></div>
+<?php if ($inAccount):
+    // The page's Wide and Full width settings widen it to the window, which
+    // beside the account menu would cover the menu and scroll the page
+    // sideways. In the account it keeps to its column. The SDK writes those
+    // settings under #loyaltylion, its own element inside this one.
+    $css = '.loyaltylion-page--account{overflow-x:clip}'
+        . '.loyaltylion-page--account #loyaltylion .lion-integrated-page{width:auto;left:auto;transform:none}';
+    ?>
+    <?= /* @noEscape */ $secureRenderer->renderTag('style', [], $css, false) ?>
+<?php endif; ?>
