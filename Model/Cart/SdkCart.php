@@ -43,6 +43,12 @@ class SdkCart
     {
         $items = array_map(fn (Item $item) => $this->line($item), array_values($quote->getAllVisibleItems()));
         $coupon = (string) $quote->getCouponCode();
+        // Once a shipping method is chosen, Magento puts part of a fixed code
+        // on shipping, and an order earns on its total less its full shipping
+        // charge, so that part discounts the cart too.
+        $shippingDiscount = $quote->isVirtual()
+            ? 0
+            : self::cents($quote->getShippingAddress()->getBaseShippingDiscountAmount());
 
         return [
             // The SDK takes a cart only with a token; a shopper who has put
@@ -52,7 +58,7 @@ class SdkCart
             'attributes' => new \stdClass(),
             'original_total_price' => array_sum(array_column($items, 'original_line_price')),
             'total_price' => array_sum(array_column($items, 'line_price')),
-            'total_discount' => array_sum(array_column($items, 'total_discount')),
+            'total_discount' => array_sum(array_column($items, 'total_discount')) + $shippingDiscount,
             // Magento keeps a coupon on the cart only while it applies.
             'discount_codes' => $coupon === '' ? [] : [['code' => $coupon, 'applicable' => true]],
             'currency' => (string) $quote->getBaseCurrencyCode(),

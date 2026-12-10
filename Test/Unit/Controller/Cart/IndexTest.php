@@ -14,6 +14,7 @@ use Magento\Framework\App\RequestInterface;
 use Magento\Framework\Controller\Result\Json;
 use Magento\Framework\Controller\Result\JsonFactory;
 use Magento\Quote\Model\Quote;
+use Magento\Quote\Model\Quote\Address;
 use PHPUnit\Framework\TestCase;
 
 class IndexTest extends TestCase
@@ -33,10 +34,11 @@ class IndexTest extends TestCase
         );
         $quote = $this->getMockBuilder(Quote::class)
             ->disableOriginalConstructor()
-            ->onlyMethods(['getAllVisibleItems', 'getId', 'isVirtual'])
+            ->onlyMethods(['getAllVisibleItems', 'getId', 'isVirtual', 'getShippingAddress'])
             ->addMethods(['getBaseCurrencyCode'])
             ->getMock();
         $quote->method('getAllVisibleItems')->willReturn([]);
+        $quote->method('getShippingAddress')->willReturn($this->createMock(Address::class));
         $session = $this->createMock(CheckoutSession::class);
         $session->method('getQuote')->willReturn($quote);
 
