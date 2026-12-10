@@ -3,9 +3,21 @@
         xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
     <default>
         <loyaltylion>
-            <settings>
-                <enabled>1</enabled>
-            </settings>
+            <connection>
+                <api_host>api.loyaltylion.com</api_host>
+                <sdk_host>sdk.loyaltylion.net</sdk_host>
+                <sdk_static_host>sdk-static.loyaltylion.net</sdk_static_host>
+                <platform_host>platform.loyaltylion.com</platform_host>
+            </connection>
+            <storefront>
+                <free_product_cart>0</free_product_cart>
+                <loyalty_page>1</loyalty_page>
+                <loyalty_page_url_key>loyalty</loyalty_page_url_key>
+                <menu_link>0</menu_link>
+                <account_page>1</account_page>
+                <checkout_redemption>1</checkout_redemption>
+                <order_confirmation>1</order_confirmation>
+            </storefront>
         </loyaltylion>
     </default>
 </config>
