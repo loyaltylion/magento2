@@ -2,6 +2,12 @@
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
     <preference for="Loyaltylion\Core\Api\ConnectionManagementInterface" type="Loyaltylion\Core\Model\ConnectionManagement"/>
+    <type name="Magento\Quote\Model\QuoteManagement">
+        <plugin name="loyaltylion_check_reward_lines" type="Loyaltylion\Core\Plugin\CheckRewardLinesBeforeOrder"/>
+    </type>
+    <type name="Magento\Multishipping\Helper\Data">
+        <plugin name="loyaltylion_no_multishipping_with_reward" type="Loyaltylion\Core\Plugin\NoMultishippingWithReward"/>
+    </type>
     <!-- Keeps the credentials out of app/etc/config.php when a store dumps its
          configuration, and the hosts out of a dump shared between environments. -->
     <type name="Magento\Config\Model\Config\TypePool">

@@ -4,4 +4,7 @@
     <type name="Magento\Customer\Api\AccountManagementInterface">
         <plugin name="loyaltylion_queue_registration" type="Loyaltylion\Core\Plugin\QueueRegistration"/>
     </type>
+    <type name="Magento\Checkout\Block\Cart\Item\Renderer">
+        <plugin name="loyaltylion_fixed_reward_line" type="Loyaltylion\Core\Plugin\Cart\FixedRewardLine"/>
+    </type>
 </config>
