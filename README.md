@@ -24,6 +24,13 @@ Magento 2.4.4 and later, PHP 8.1 and later.
   the block there, set up in LoyaltyLion. On the cart page the block places itself, so the module adds nothing.
 - **Lets LoyaltyLion create reward codes in the store**, through the "LoyaltyLion" integration it registers
   (System > Integrations).
+- **Gives a tier's members their discount.** LoyaltyLion keeps each member's tier in the module's
+  `loyaltylion_tier_entitlement` table, which only the module's REST route writes, and creates a cart price rule
+  with the module's "LoyaltyLion tier ID is one of" condition. Customers stay in their own customer groups. A
+  member's entitlement stays until LoyaltyLion changes or removes it. The condition sits in a group of its own beside
+  "Subtotal less than 0", a line that is never true, so the rule gives nobody a discount once the module is disabled
+  or removed; the module refuses to switch on a rule that has the condition anywhere else. LoyaltyLion also writes the tier's name to the `loyaltylion_tier` customer
+  attribute, for display and filtering only.
 
 The module draws no loyalty UI of its own and holds no rules about points or rewards.
 
@@ -52,8 +59,9 @@ it.
 ## Looking after it
 
 - Removing the module with `bin/magento module:uninstall --remove-data Loyaltylion_Core` removes its data too: the
-  outbox, its record of used rewards, its settings, the `loyaltylion_tier` customer attribute and the LoyaltyLion
-  integration.
+  outbox, its record of used rewards, the members' tier entitlements, its settings, the `loyaltylion_tier` customer
+  attribute and the LoyaltyLion integration. Tier discount rules stay but give no discount, and Magento logs an
+  error each time it loads one without the module: delete them or switch them off.
 - `bin/magento loyaltylion:outbox:send` sends what is waiting now and prints what is left:
   `waiting`, `parked` and `oldest_waiting_at`.
 - A row is **waiting** until LoyaltyLion accepts it, and is retried after one minute, then two, four, and so on up

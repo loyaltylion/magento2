@@ -12,10 +12,9 @@ use Magento\Integration\Api\OauthServiceInterface;
 
 /**
  * Removes what the module keeps in the store when `bin/magento module:uninstall`
- * removes its data: the outbox, the record of used rewards, the settings of this version and of 1.x, its
- * scheduled jobs and the LoyaltyLion integration with its access. The
- * `loyaltylion_tier` customer attribute goes when Magento reverts the patch
- * that added it.
+ * removes its data: the outbox, the record of used rewards, the members' tier entitlements, the settings of this
+ * version and of 1.x, its scheduled jobs and the LoyaltyLion integration with its access. The
+ * `loyaltylion_tier` customer attribute goes when Magento reverts the patch that added it.
  */
 class Uninstall implements UninstallInterface
 {
@@ -38,6 +37,7 @@ class Uninstall implements UninstallInterface
 
         $connection->dropTable($setup->getTable('loyaltylion_outbox'));
         $connection->dropTable($setup->getTable('loyaltylion_used_claim'));
+        $connection->dropTable($setup->getTable('loyaltylion_tier_entitlement'));
         foreach (['loyaltylion/%', 'loyaltylion_core/%', 'system/cron/loyaltylion/%'] as $path) {
             $connection->delete($setup->getTable('core_config_data'), ['path LIKE ?' => $path]);
         }

@@ -45,3 +45,7 @@
 "LoyaltyLion element","LoyaltyLion element"
 "Shows part of your loyalty program, such as the loyalty page or a shopper's points","Shows part of your loyalty program, such as the loyalty page or a shopper's points"
 "Element","Element"
+"LoyaltyLion tier ID","LoyaltyLion tier ID"
+"Keep ""Subtotal less than 0"" as the only other line in this group. It switches the discount off for everyone if the LoyaltyLion module stops running.","Keep ""Subtotal less than 0"" as the only other line in this group. It switches the discount off for everyone if the LoyaltyLion module stops running."
+"The LoyaltyLion tier condition can't decide which items get the discount. Use it in the rule's conditions only.","The LoyaltyLion tier condition can't decide which items get the discount. Use it in the rule's conditions only."
+"Put the LoyaltyLion tier condition in its own ""If ANY of these conditions are TRUE"" group, with only ""Subtotal less than 0"" beside it and your other conditions outside the group. That line switches the discount off for everyone if the LoyaltyLion module stops running.","Put the LoyaltyLion tier condition in its own ""If ANY of these conditions are TRUE"" group, with only ""Subtotal less than 0"" beside it and your other conditions outside the group. That line switches the discount off for everyone if the LoyaltyLion module stops running."

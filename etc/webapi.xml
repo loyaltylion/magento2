@@ -19,4 +19,10 @@
             <resource ref="Loyaltylion_Core::config"/>
         </resources>
     </route>
+    <route url="/V1/loyaltylion/websites/:websiteId/tier-entitlements" method="POST">
+        <service class="Loyaltylion\Core\Api\TierEntitlementManagementInterface" method="write"/>
+        <resources>
+            <resource ref="Loyaltylion_Core::config"/>
+        </resources>
+    </route>
 </routes>

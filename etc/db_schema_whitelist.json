@@ -33,5 +33,20 @@
         "constraint": {
             "PRIMARY": true
         }
+    },
+    "loyaltylion_tier_entitlement": {
+        "column": {
+            "customer_id": true,
+            "website_id": true,
+            "tier_id": true
+        },
+        "index": {
+            "LOYALTYLION_TIER_ENTITLEMENT_WEBSITE_ID": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "LOYALTYLION_TIER_ENTITLEMENT_CUSTOMER_ID_CUSTOMER_ENTITY_ENTITY_ID": true,
+            "LOYALTYLION_TIER_ENTITLEMENT_WEBSITE_ID_STORE_WEBSITE_WEBSITE_ID": true
+        }
     }
 }

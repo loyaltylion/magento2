@@ -40,6 +40,12 @@ class Capabilities
     public const CUSTOMER_GROUP = 'customer_group';
 
     /**
+     * Takes each member's tier entitlement through the module's REST route, and has the cart price rule condition
+     * that reads it
+     */
+    public const TIER_ENTITLEMENTS = 'tier_entitlements';
+
+    /**
      * What a website reports: a free product is offered only where the
      * website puts it in the cart, which its merchant turns on.
      *
@@ -72,6 +78,7 @@ class Capabilities
             self::OUTBOX,
             self::SDK_CART,
             self::SEAMLESS_FREE_PRODUCT,
+            self::TIER_ENTITLEMENTS,
         ];
     }
 }

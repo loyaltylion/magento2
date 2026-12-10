@@ -3,6 +3,9 @@
         xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
     <preference for="Loyaltylion\Core\Api\ConnectionManagementInterface" type="Loyaltylion\Core\Model\ConnectionManagement"/>
     <preference for="Loyaltylion\Core\Api\LoyaltyPageManagementInterface" type="Loyaltylion\Core\Model\LoyaltyPageManagement"/>
+    <preference for="Loyaltylion\Core\Api\TierEntitlementManagementInterface" type="Loyaltylion\Core\Model\Tier\EntitlementManagement"/>
+    <preference for="Loyaltylion\Core\Api\Data\TierEntitlementInterface" type="Loyaltylion\Core\Model\Tier\Entitlement"/>
+    <preference for="Loyaltylion\Core\Api\Data\TierEntitlementOutcomeInterface" type="Loyaltylion\Core\Model\Tier\EntitlementOutcome"/>
     <type name="Magento\Quote\Model\QuoteManagement">
         <plugin name="loyaltylion_check_reward_lines" type="Loyaltylion\Core\Plugin\CheckRewardLinesBeforeOrder"/>
     </type>

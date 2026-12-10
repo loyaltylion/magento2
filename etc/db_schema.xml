@@ -41,4 +41,23 @@
             <column name="quote_id"/>
         </index>
     </table>
+    <table name="loyaltylion_tier_entitlement" resource="default" engine="innodb"
+           comment="The LoyaltyLion tier of each member on a website, which their tier discount follows">
+        <column xsi:type="int" name="customer_id" unsigned="true" nullable="false"/>
+        <column xsi:type="smallint" name="website_id" unsigned="true" nullable="false"/>
+        <column xsi:type="varchar" name="tier_id" length="64" nullable="false"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="customer_id"/>
+            <column name="website_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="LOYALTYLION_TIER_ENTITLEMENT_CUSTOMER_ID_CUSTOMER_ENTITY_ENTITY_ID"
+                    table="loyaltylion_tier_entitlement" column="customer_id"
+                    referenceTable="customer_entity" referenceColumn="entity_id" onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="LOYALTYLION_TIER_ENTITLEMENT_WEBSITE_ID_STORE_WEBSITE_WEBSITE_ID"
+                    table="loyaltylion_tier_entitlement" column="website_id"
+                    referenceTable="store_website" referenceColumn="website_id" onDelete="CASCADE"/>
+        <index referenceId="LOYALTYLION_TIER_ENTITLEMENT_WEBSITE_ID" indexType="btree">
+            <column name="website_id"/>
+        </index>
+    </table>
 </schema>
