@@ -4,6 +4,10 @@
     <type name="Magento\Customer\Api\AccountManagementInterface">
         <plugin name="loyaltylion_queue_registration" type="Loyaltylion\Core\Plugin\QueueRegistration"/>
     </type>
+    <!-- Hyvä's own class, so on a store without Hyvä this plugin is never called. -->
+    <type name="Hyva\Theme\Service\Navigation">
+        <plugin name="loyaltylion_loyalty_page_link" type="Loyaltylion\Core\Plugin\AddLoyaltyPageToHyvaMenu"/>
+    </type>
     <type name="Magento\Checkout\Block\Cart\Item\Renderer">
         <plugin name="loyaltylion_fixed_reward_line" type="Loyaltylion\Core\Plugin\Cart\FixedRewardLine"/>
     </type>
@@ -14,6 +18,18 @@
         <arguments>
             <argument name="sectionSourceMap" xsi:type="array">
                 <item name="loyaltylion-shopper" xsi:type="string">Loyaltylion\Core\CustomerData\Shopper</item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="Magento\Framework\App\RouterList">
+        <arguments>
+            <argument name="routerList" xsi:type="array">
+                <!-- After the CMS router (60), so a merchant's own page at the same address wins. -->
+                <item name="loyaltylion" xsi:type="array">
+                    <item name="class" xsi:type="string">Loyaltylion\Core\Controller\Router</item>
+                    <item name="disable" xsi:type="boolean">false</item>
+                    <item name="sortOrder" xsi:type="string">70</item>
+                </item>
             </argument>
         </arguments>
     </type>
