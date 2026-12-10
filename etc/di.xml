@@ -1,0 +1,65 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <preference for="Loyaltylion\Core\Api\ConnectionManagementInterface" type="Loyaltylion\Core\Model\ConnectionManagement"/>
+    <type name="Magento\Quote\Model\QuoteManagement">
+        <plugin name="loyaltylion_check_reward_lines" type="Loyaltylion\Core\Plugin\CheckRewardLinesBeforeOrder"/>
+    </type>
+    <type name="Magento\Multishipping\Helper\Data">
+        <plugin name="loyaltylion_no_multishipping_with_reward" type="Loyaltylion\Core\Plugin\NoMultishippingWithReward"/>
+    </type>
+    <type name="Magento\Csp\Model\CompositePolicyCollector">
+        <arguments>
+            <argument name="collectors" xsi:type="array">
+                <item name="loyaltylion_sdk" xsi:type="object" sortOrder="4">Loyaltylion\Core\Model\Csp\AllowSdk\Proxy</item>
+            </argument>
+        </arguments>
+    </type>
+    <!-- Keeps the credentials out of app/etc/config.php when a store dumps its
+         configuration, and the hosts out of a dump shared between environments. -->
+    <type name="Magento\Config\Model\Config\TypePool">
+        <arguments>
+            <argument name="sensitive" xsi:type="array">
+                <item name="loyaltylion/connection/site_token" xsi:type="string">1</item>
+                <item name="loyaltylion/connection/api_key" xsi:type="string">1</item>
+                <item name="loyaltylion/connection/sdk_token" xsi:type="string">1</item>
+                <item name="loyaltylion_core/general/token" xsi:type="string">1</item>
+                <item name="loyaltylion_core/general/secret" xsi:type="string">1</item>
+            </argument>
+            <argument name="environment" xsi:type="array">
+                <item name="loyaltylion/connection/api_host" xsi:type="string">1</item>
+                <item name="loyaltylion/connection/sdk_host" xsi:type="string">1</item>
+                <item name="loyaltylion/connection/sdk_static_host" xsi:type="string">1</item>
+                <item name="loyaltylion/connection/platform_host" xsi:type="string">1</item>
+            </argument>
+        </arguments>
+    </type>
+    <!-- Magento builds every command to list them, also during setup:install before any table exists.
+         Proxies keep the commands' models, which read the database when built, from loading until one runs. -->
+    <type name="Loyaltylion\Core\Console\Command\SendOutboxCommand">
+        <arguments>
+            <argument name="sender" xsi:type="object">Loyaltylion\Core\Model\Outbox\Sender\Proxy</argument>
+            <argument name="outbox" xsi:type="object">Loyaltylion\Core\Model\Outbox\Outbox\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="Loyaltylion\Core\Console\Command\RetryParkedCommand">
+        <arguments>
+            <argument name="outbox" xsi:type="object">Loyaltylion\Core\Model\Outbox\Outbox\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="Loyaltylion\Core\Console\Command\ReportCommand">
+        <arguments>
+            <argument name="heartbeat" xsi:type="object">Loyaltylion\Core\Model\Heartbeat\Proxy</argument>
+            <argument name="capabilities" xsi:type="object">Loyaltylion\Core\Model\Capabilities\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="Magento\Framework\Console\CommandListInterface">
+        <arguments>
+            <argument name="commands" xsi:type="array">
+                <item name="loyaltylion_outbox_retry_parked" xsi:type="object">Loyaltylion\Core\Console\Command\RetryParkedCommand</item>
+                <item name="loyaltylion_outbox_send" xsi:type="object">Loyaltylion\Core\Console\Command\SendOutboxCommand</item>
+                <item name="loyaltylion_report" xsi:type="object">Loyaltylion\Core\Console\Command\ReportCommand</item>
+            </argument>
+        </arguments>
+    </type>
+</config>

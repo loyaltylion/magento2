@@ -1,31 +1,78 @@
-### Local set-up
+# LoyaltyLion for Magento 2
 
-1. Ensure you have PHP 7, Composer, and Yarn installed
+Connects a Magento 2 or Adobe Commerce store (self-hosted or on Adobe's cloud) to a LoyaltyLion loyalty program.
+Magento 2.4.4 and later, PHP 8.1 and later.
 
-2. `composer install && yarn install`
+## What the module does
 
-### Linting
+- **Tells LoyaltyLion about orders and customers.** A change to an order or a customer is noted in the
+  `loyaltylion_outbox` table in the same save. A cron job each minute reads the order or customer as it is then and
+  sends it to LoyaltyLion, and retries until it is accepted. An order goes with its lines, its amounts in the base
+  currency and the IP address it was placed from. Adding a free product to the cart, and placing an order that holds
+  one, wait on LoyaltyLion to check it, and the order confirmation page sends its order straight away; each of these
+  calls gives up after three seconds.
+- **Shows the loyalty program on the storefront.** Every page loads LoyaltyLion's SDK and signs the shopper in to
+  it. It works on Luma and on Hyvä. A headless storefront reads the same signed proof from GraphQL
+  (`customer { loyaltylion_auth { customer_id email date token } }`).
+- **Puts a claimed free product in the cart** at no charge, if the website turns that on. The SDK reads the cart
+  wherever it is shown, for the Cart rewards block and points estimates.
+- **Makes room for LoyaltyLion on the checkout's payment step**, where members can redeem points and apply rewards,
+  if the website turns that on ("Show LoyaltyLion on the checkout's payment step", on by default). The SDK draws
+  the block there, set up in LoyaltyLion. On the cart page the block places itself, so the module adds nothing.
+- **Lets LoyaltyLion create reward codes in the store**, through the "LoyaltyLion" integration it registers
+  (System > Integrations).
 
-`./vendor/bin/phpcs -ns .`
+The module draws no loyalty UI of its own and holds no rules about points or rewards.
 
-### Running tests
+## Connecting a website
 
-`./vendor/bin/phpunit Test/`
+Each Magento website connects to one LoyaltyLion site. Under Stores > Configuration > LoyaltyLion, at website
+scope, set:
 
-### Versioning
+| Setting | Where to find it in LoyaltyLion |
+| --- | --- |
+| Site ID | The number after `/sites/` in the address bar |
+| Site token | Settings > General |
+| API key | An API key with the `write_orders`, `write_customers` and `read_customers` scopes |
+| SDK secret token | Settings > General, "SDK secret token" |
 
-There are two main versions to be aware of:
+The store's cron must be running (`bin/magento cron:run`), or nothing is sent.
 
-* Our Composer package version (specified in composer.json)
+### Upgrading from 1.x
 
-* Our setup_version (specified in etc/module.xml)
+Module 1.x connected a website with a token and secret. After upgrading, the storefront keeps working on those.
+Orders and customers wait in the outbox until the website has its Site ID and API key. Entering the SDK secret
+token replaces the 1.x secret that signs shoppers in. The Magento admin shows a system message naming the websites
+that still need any of the three. The upgrade encrypts the 1.x secret, and saving a website's new settings removes
+it.
 
-Updates should only change the Composer version unless strictly necessary, as incrementing the setup_version will normally require a merchant to schedule downtime.
+## Looking after it
 
-### Releasing on the Marketplace
+- Removing the module with `bin/magento module:uninstall --remove-data Loyaltylion_Core` removes its data too: the
+  outbox, its record of used rewards, its settings, the `loyaltylion_tier` customer attribute and the LoyaltyLion
+  integration.
+- `bin/magento loyaltylion:outbox:send` sends what is waiting now and prints what is left:
+  `waiting`, `parked` and `oldest_waiting_at`.
+- A row is **waiting** until LoyaltyLion accepts it, and is retried after one minute, then two, four, and so on up
+  to six hours, for as long as it takes. A row is **held** while the loyalty program has not launched or the API
+  key is refused. A row is **parked** when LoyaltyLion refuses that order or customer itself; `last_error` says
+  why, and it is sent again if the order or customer changes. Once the cause is put right,
+  `bin/magento loyaltylion:outbox:retry-parked` queues the parked rows again (`--website <id>` for one website).
+- To point a store at another LoyaltyLion environment:
+  `bin/magento config:set loyaltylion/connection/api_host <host>`, `loyaltylion/connection/sdk_host <host>`,
+  `loyaltylion/connection/sdk_static_host <host>` and `loyaltylion/connection/platform_host <host>`.
 
-1. Ensure that you've bumped the composer package version
+## Working on the module
 
+1. PHP 8.1 or later and Composer; `composer install`
+2. Lint: `./vendor/bin/phpcs -ns .`
+3. Tests: `./vendor/bin/phpunit Test/`
+
+`view/frontend/templates/sdk.phtml` holds LoyaltyLion's SDK loader snippet. Replace it whole from LoyaltyLion's
+developer documentation when it changes there; don't edit it in place.
+
+## Releasing
+
+1. Raise the version in `composer.json`
 2. Build a zip with `make zip`
-
-3. Submit a new patch at https://developer.magento.com/extensions/, with the version matching the Composer package version on Master
+3. Submit it at https://developer.magento.com/extensions/ with the same version
