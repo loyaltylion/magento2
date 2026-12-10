@@ -21,6 +21,13 @@
             </argument>
         </arguments>
     </type>
+    <type name="Magento\Checkout\Block\Onepage">
+        <arguments>
+            <argument name="layoutProcessors" xsi:type="array">
+                <item name="loyaltylionCartRewards" xsi:type="object">Loyaltylion\Core\Block\Checkout\AddCartRewards</item>
+            </argument>
+        </arguments>
+    </type>
     <type name="Magento\Framework\App\RouterList">
         <arguments>
             <argument name="routerList" xsi:type="array">
