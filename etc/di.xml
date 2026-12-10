@@ -8,6 +8,13 @@
     <type name="Magento\Multishipping\Helper\Data">
         <plugin name="loyaltylion_no_multishipping_with_reward" type="Loyaltylion\Core\Plugin\NoMultishippingWithReward"/>
     </type>
+    <type name="Magento\Csp\Model\CompositePolicyCollector">
+        <arguments>
+            <argument name="collectors" xsi:type="array">
+                <item name="loyaltylion_sdk" xsi:type="object" sortOrder="4">Loyaltylion\Core\Model\Csp\AllowSdk\Proxy</item>
+            </argument>
+        </arguments>
+    </type>
     <!-- Keeps the credentials out of app/etc/config.php when a store dumps its
          configuration, and the hosts out of a dump shared between environments. -->
     <type name="Magento\Config\Model\Config\TypePool">
