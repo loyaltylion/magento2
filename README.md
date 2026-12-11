@@ -65,13 +65,29 @@ it.
 - `bin/magento loyaltylion:outbox:send` sends what is waiting now and prints what is left:
   `waiting`, `parked` and `oldest_waiting_at`.
 - A row is **waiting** until LoyaltyLion accepts it, and is retried after one minute, then two, four, and so on up
-  to six hours, for as long as it takes. A row is **held** while the loyalty program has not launched or the API
-  key is refused. A row is **parked** when LoyaltyLion refuses that order or customer itself; `last_error` says
-  why, and it is sent again if the order or customer changes. Once the cause is put right,
-  `bin/magento loyaltylion:outbox:retry-parked` queues the parked rows again (`--website <id>` for one website).
+  to six hours, for as long as it takes. A row is **held** while the loyalty program has not launched or
+  LoyaltyLion refuses the website's Site ID or API key, and is tried again every 15 minutes. A row is **parked**
+  when LoyaltyLion refuses that order or customer itself; `last_error` gives the status it was answered with and
+  why, and it is sent again if the order or customer changes.
+- Every `setup:upgrade` queues all parked rows again, since a new version may send an order or customer
+  differently. Saving a website's LoyaltyLion settings queues its parked rows again, except those LoyaltyLion
+  answered 404 or 422, which are about the order or customer itself. After any other fix,
+  `bin/magento loyaltylion:outbox:retry-parked` queues every parked row again (`--website <id>` for one website).
+- The admin shows a system message while LoyaltyLion refuses a website's Site ID or API key, or while any row is
+  parked, to admins who may change the LoyaltyLion settings. A refusal's reason is in `var/log/system.log`.
 - To point a store at another LoyaltyLion environment:
   `bin/magento config:set loyaltylion/connection/api_host <host>`, `loyaltylion/connection/sdk_host <host>`,
   `loyaltylion/connection/sdk_static_host <host>` and `loyaltylion/connection/platform_host <host>`.
+
+## Its database tables
+
+- `loyaltylion_outbox`: the orders and customers whose latest state LoyaltyLion has not been sent yet, one row
+  each. It grows while the store can't reach LoyaltyLion and shrinks as rows are sent;
+  `bin/magento loyaltylion:outbox:send` prints how many rows wait and are parked and how old the oldest is.
+- `loyaltylion_used_claim`: the reward claims a cart has placed an order with, so another cart can't use a claim
+  before LoyaltyLion has that order.
+- `loyaltylion_tier_entitlement`: each member's LoyaltyLion tier on each website, which their tier discount
+  follows. It holds one small row for each member in a tier.
 
 ## Working on the module
 

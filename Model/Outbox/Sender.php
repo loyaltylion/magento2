@@ -80,9 +80,9 @@ class Sender
                         break 2;
                     }
 
-                    $status = null;
+                    $response = null;
                     try {
-                        $outcome = $this->sendRow($row, $connection, self::SCHEDULED_TIMEOUT_SECONDS, $status);
+                        $outcome = $this->sendRow($row, $connection, self::SCHEDULED_TIMEOUT_SECONDS, $response);
                     } catch (\Throwable $e) {
                         // One order or customer the store can't read must not hold
                         // up the rows behind it.
@@ -103,14 +103,14 @@ class Sender
                         $this->outbox->holdWebsite(
                             $websiteId,
                             self::HOLD_SECONDS,
-                            $outcome === Outcome::HELD ? self::NOT_LAUNCHED : 'The API key was refused'
+                            $outcome === Outcome::HELD ? self::NOT_LAUNCHED : self::refusal($response)
                         );
                         continue 2;
                     }
 
                     // LoyaltyLion is the same host for every website, so when it
                     // can't be reached twice running the rest wait for the next run.
-                    $unreachable = $status === 0 ? $unreachable + 1 : 0;
+                    $unreachable = $response?->status === 0 ? $unreachable + 1 : 0;
                     if ($unreachable >= 2) {
                         break 2;
                     }
@@ -165,9 +165,9 @@ class Sender
     }
 
     /**
-     * @param int|null $status set to LoyaltyLion's HTTP status, or 0 when it could not be reached
+     * @param Response|null $response set to LoyaltyLion's answer, if it was asked
      */
-    private function sendRow(array $row, Connection $connection, int $timeout, ?int &$status = null): string
+    private function sendRow(array $row, Connection $connection, int $timeout, ?Response &$response = null): string
     {
         if (!$connection->sendsChanges()) {
             $this->outbox->hold($row, self::HOLD_SECONDS, self::NO_SETTINGS);
@@ -182,7 +182,6 @@ class Sender
             return Outcome::SENT;
         }
 
-        $status = $response->status;
         $outcome = Outcome::of($response->status);
         $error = sprintf('%d %s', $response->status, $response->body);
 
@@ -194,8 +193,13 @@ class Sender
                 $this->outbox->hold($row, self::HOLD_SECONDS, self::NOT_LAUNCHED);
                 break;
             case Outcome::REFUSED_KEY:
-                $this->outbox->hold($row, self::HOLD_SECONDS, $error);
-                $this->logger->error('[LoyaltyLion] The API key was refused: ' . $error);
+                $reason = self::refusal($response);
+                $this->outbox->hold($row, self::HOLD_SECONDS, $reason);
+                $this->logger->error(sprintf(
+                    '[LoyaltyLion] LoyaltyLion refused the Site ID or API key of website %d: %s',
+                    $row['website_id'],
+                    $reason
+                ));
                 break;
             case Outcome::RETRY:
                 $this->outbox->retryLater($row, Outcome::waitBeforeRetry((int) $row['attempts']), $error);
@@ -208,6 +212,22 @@ class Sender
         }
 
         return $outcome;
+    }
+
+    /**
+     * The status and LoyaltyLion's own words for a refused Site ID or API
+     * key, which say which of the two it was.
+     */
+    private static function refusal(Response $response): string
+    {
+        $answer = $response->json();
+        foreach ([$answer['error']['message'] ?? null, $answer['error'] ?? null, $response->body] as $message) {
+            if (is_string($message) && trim($message) !== '') {
+                return sprintf('%d %s', $response->status, mb_substr(trim($message), 0, 200));
+            }
+        }
+
+        return sprintf('%d no reason given', $response->status);
     }
 
     /**

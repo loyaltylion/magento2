@@ -29,6 +29,9 @@ class SenderTest extends TestCase
     /** @var Client&MockObject */
     private $client;
 
+    /** @var LoggerInterface&MockObject */
+    private $logger;
+
     /** @var int[] the order ids sent, in order */
     private array $sent = [];
 
@@ -61,6 +64,7 @@ class SenderTest extends TestCase
         $orderState->method('of')->willReturnCallback(static fn ($order) => ['entity_id' => $order->getEntityId()]);
         $lock = $this->createMock(LockManagerInterface::class);
         $lock->method('lock')->willReturn(true);
+        $this->logger = $this->createMock(LoggerInterface::class);
 
         $this->sender = new Sender(
             $this->outbox,
@@ -71,7 +75,7 @@ class SenderTest extends TestCase
             $orderState,
             $this->createMock(CustomerState::class),
             $lock,
-            $this->createMock(LoggerInterface::class),
+            $this->logger,
             $clock
         );
     }
@@ -98,6 +102,20 @@ class SenderTest extends TestCase
         $this->sender->send();
 
         $this->assertSame([11, 21], $this->sent);
+    }
+
+    public function testARefusedSiteIdIsLoggedAndHeldInLoyaltyLionsOwnWords(): void
+    {
+        $this->due([1 => [11, 12]]);
+        $this->answers([11 => 403], '{"error":{"message":"This API key cannot write to that site"}}');
+
+        $reason = '403 This API key cannot write to that site';
+        $this->outbox->expects($this->once())->method('hold')->with($this->anything(), $this->anything(), $reason);
+        $this->outbox->expects($this->once())->method('holdWebsite')->with(1, $this->anything(), $reason);
+        $this->logger->expects($this->once())->method('error')
+            ->with($this->logicalAnd($this->stringContains($reason), $this->logicalNot($this->stringContains('pat_key'))));
+
+        $this->sender->send();
     }
 
     public function testARunStopsWhenLoyaltyLionCannotBeReachedTwiceRunning(): void
@@ -139,22 +157,32 @@ class SenderTest extends TestCase
     {
         $this->outbox->method('dueWebsites')->willReturn(array_keys($orderIdsByWebsite));
         $this->outbox->method('due')->willReturnCallback(static fn ($websiteId) => array_map(
-            static fn ($id) => ['id' => $id, 'kind' => Outbox::ORDER, 'entity_id' => $id, 'version' => 1, 'attempts' => 0],
+            static fn ($id) => [
+                'id' => $id,
+                'kind' => Outbox::ORDER,
+                'entity_id' => $id,
+                'website_id' => $websiteId,
+                'version' => 1,
+                'attempts' => 0,
+            ],
             $orderIdsByWebsite[$websiteId]
         ));
     }
 
     /**
      * @param array<int, int> $statusByOrderId every other order is accepted
+     * @param string $body what LoyaltyLion answers each order with
      */
-    private function answers(array $statusByOrderId): void
+    private function answers(array $statusByOrderId, string $body = ''): void
     {
-        $this->client->method('send')->willReturnCallback(function ($connection, $method, $path) use ($statusByOrderId) {
-            $id = (int) basename($path);
-            $this->sent[] = $id;
-            $this->now += $this->secondsPerSend;
+        $this->client->method('send')->willReturnCallback(
+            function ($connection, $method, $path) use ($statusByOrderId, $body) {
+                $id = (int) basename($path);
+                $this->sent[] = $id;
+                $this->now += $this->secondsPerSend;
 
-            return new Response($statusByOrderId[$id] ?? 200, '');
-        });
+                return new Response($statusByOrderId[$id] ?? 200, $body);
+            }
+        );
     }
 }

@@ -15,6 +15,20 @@ class Outcome
     public const RETRY = 'retry';
     public const PARKED = 'parked';
 
+    /**
+     * Answers that refuse the website's Site ID or API key rather than the
+     * row: 401 for the key, 403 for a key without the scope or a Site ID that
+     * isn't the key's Magento 2 site.
+     */
+    public const REFUSED_STATUSES = [401, 403];
+
+    /**
+     * Answers that park a row for something about its order or customer, such
+     * as amounts that can't be right or a customer the merchant deleted. A
+     * change to the store's settings doesn't change them.
+     */
+    public const VERDICT_STATUSES = [404, 422];
+
     private const LONGEST_WAIT_SECONDS = 6 * 3600;
 
     /**
@@ -29,7 +43,7 @@ class Outcome
         if ($status >= 200 && $status < 300) {
             return self::SENT;
         }
-        if ($status === 401 || $status === 403) {
+        if (in_array($status, self::REFUSED_STATUSES, true)) {
             return self::REFUSED_KEY;
         }
         // Timeouts, conflicts with a send in flight, rate limits and anything

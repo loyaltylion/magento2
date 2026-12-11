@@ -7,6 +7,7 @@ namespace Loyaltylion\Core\Test\Unit\Model\Outbox;
 use Loyaltylion\Core\Model\Outbox\Outbox;
 use Magento\Framework\App\ResourceConnection;
 use Magento\Framework\DB\Adapter\AdapterInterface;
+use Magento\Framework\DB\Select;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -54,5 +55,45 @@ class OutboxTest extends TestCase
             ->willReturn(5);
 
         $this->assertSame(5, $this->outbox->retryParked(2));
+    }
+
+    public function testRowsRefusedForTheirOwnOrderOrCustomerCanBeLeftParked(): void
+    {
+        $this->db->method('quoteInto')->willReturnCallback(
+            static fn (string $text, string $value) => str_replace('?', "'" . $value . "'", $text)
+        );
+
+        $this->db->expects($this->once())->method('update')
+            ->with('loyaltylion_outbox', $this->anything(), [
+                'state = ?' => 'parked',
+                'website_id = ?' => 2,
+                "COALESCE(last_error, '') NOT LIKE '404 %'",
+                "COALESCE(last_error, '') NOT LIKE '422 %'",
+            ]);
+
+        $this->outbox->retryParked(2, verdictsToo: false);
+    }
+
+    /**
+     * @dataProvider latestHolds
+     */
+    public function testAWebsiteIsRefusedWhileItsLatestHoldIsARefusal(string $reason, bool $refused): void
+    {
+        $select = $this->createMock(Select::class);
+        foreach (['from', 'where', 'order', 'limit'] as $method) {
+            $select->method($method)->willReturnSelf();
+        }
+        $this->db->method('select')->willReturn($select);
+        $this->db->method('fetchOne')->with($select)->willReturn($reason);
+
+        $this->assertSame($refused, $this->outbox->isRefused(1));
+    }
+
+    public static function latestHolds(): array
+    {
+        return [
+            'site id refused' => ['403 This API key cannot write to that site', true],
+            'program not launched' => ['The loyalty program has not launched', false],
+        ];
     }
 }

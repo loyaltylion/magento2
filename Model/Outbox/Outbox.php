@@ -158,19 +158,30 @@ class Outbox
 
     /**
      * Makes the parked rows ready to send again, for when what LoyaltyLion
-     * refused them for has been put right.
+     * refused them for has been put right. They go with the next scheduled
+     * run, at its usual pace, and wait as any other row does if they fail.
      *
      * @param int|null $websiteId null takes every website's rows
+     * @param bool $verdictsToo false leaves the rows LoyaltyLion refused for
+     *                          their own order or customer, for a fix that
+     *                          can't change that answer
      * @return int how many rows
      */
-    public function retryParked(?int $websiteId = null): int
+    public function retryParked(?int $websiteId = null, bool $verdictsToo = true): int
     {
+        $db = $this->db();
         $where = ['state = ?' => self::PARKED];
         if ($websiteId !== null) {
             $where['website_id = ?'] = $websiteId;
         }
+        if (!$verdictsToo) {
+            // A parked row's last_error begins with the status it was answered with.
+            foreach (Outcome::VERDICT_STATUSES as $status) {
+                $where[] = $db->quoteInto('COALESCE(last_error, \'\') NOT LIKE ?', $status . ' %');
+            }
+        }
 
-        return (int) $this->db()->update(
+        return (int) $db->update(
             $this->table(),
             [
                 'state' => self::WAITING,
@@ -207,6 +218,48 @@ class Outbox
             'parked' => (int) $row['parked'],
             'oldest_waiting_at' => $row['oldest_waiting_at'],
         ];
+    }
+
+    public function countParked(): int
+    {
+        $select = $this->db()->select()
+            ->from($this->table(), [new \Zend_Db_Expr('COUNT(*)')])
+            ->where('state = ?', self::PARKED);
+
+        return (int) $this->db()->fetchOne($select);
+    }
+
+    /**
+     * Whether the website's rows are held because LoyaltyLion refused its
+     * Site ID or API key. A hold covers every row the website has ready, with
+     * the same reason, so the most recent hold says why the website is held.
+     */
+    public function isRefused(int $websiteId): bool
+    {
+        $select = $this->db()->select()
+            ->from($this->table(), ['last_error'])
+            ->where('state = ?', self::HELD)
+            ->where('website_id = ?', $websiteId)
+            ->order('available_at DESC')
+            ->limit(1);
+        // A refusal's reason begins with the status LoyaltyLion answered with.
+        $status = (int) $this->db()->fetchOne($select);
+
+        return in_array($status, Outcome::REFUSED_STATUSES, true);
+    }
+
+    /**
+     * @param int[] $websiteIds
+     * @return int the rows of these websites that wait to be sent
+     */
+    public function countWaiting(array $websiteIds): int
+    {
+        $select = $this->db()->select()
+            ->from($this->table(), [new \Zend_Db_Expr('COUNT(*)')])
+            ->where('state IN (?)', [self::WAITING, self::HELD])
+            ->where('website_id IN (?)', $websiteIds);
+
+        return (int) $this->db()->fetchOne($select);
     }
 
     /**

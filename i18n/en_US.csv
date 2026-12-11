@@ -1,5 +1,7 @@
 "Rewards","Rewards"
 "LoyaltyLion needs new connection settings for %1. Orders and customers are kept and will be sent once you enter the Site ID, API key and SDK secret token under Stores > Configuration > LoyaltyLion.","LoyaltyLion needs new connection settings for %1. Orders and customers are kept and will be sent once you enter the Site ID, API key and SDK secret token under Stores > Configuration > LoyaltyLion."
+"LoyaltyLion is refusing the Site ID or API key for %1, so changes are waiting to be sent to LoyaltyLion (%2 so far). Check both under Stores > Configuration > LoyaltyLion, and they'll be sent once LoyaltyLion accepts them.","LoyaltyLion is refusing the Site ID or API key for %1, so changes are waiting to be sent to LoyaltyLion (%2 so far). Check both under Stores > Configuration > LoyaltyLion, and they'll be sent once LoyaltyLion accepts them."
+"LoyaltyLion turned down %1 of the changes sent to it, so they won't be sent again on their own. Ask LoyaltyLion support why (var/log/system.log has the reason), then run bin/magento loyaltylion:outbox:retry-parked to send them again.","LoyaltyLion turned down %1 of the changes sent to it, so they won't be sent again on their own. Ask LoyaltyLion support why (var/log/system.log has the reason), then run bin/magento loyaltylion:outbox:retry-parked to send them again."
 "Loyalty page","Loyalty page"
 "Ways to earn","Ways to earn"
 "Claimed rewards","Claimed rewards"
