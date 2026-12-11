@@ -46,7 +46,10 @@ scope, set:
 | API key | An API key with the `write_orders`, `write_customers` and `read_customers` scopes |
 | SDK secret token | Settings > General, "SDK secret token" |
 
-The store's cron must be running (`bin/magento cron:run`), or nothing is sent.
+The module's cron jobs run in a group of their own, `loyaltylion`. A crontab that runs `bin/magento cron:run` without
+`--group`, as `bin/magento cron:install` sets it up, runs it. A crontab that runs named groups only needs
+`bin/magento cron:run --group=loyaltylion` every minute as well, or nothing is sent. While cron runs the store's other
+jobs but not this group, and something waits to be sent, the admin shows a system message that says so.
 
 Every call the module makes to LoyaltyLion names the website it is sent for, in the `X-LoyaltyLion-Magento-Website`
 header. LoyaltyLion refuses a Site ID that belongs to another website of the store, and that website's changes are

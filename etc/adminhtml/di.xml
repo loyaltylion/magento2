@@ -6,6 +6,7 @@
             <argument name="messages" xsi:type="array">
                 <item name="loyaltylion_new_settings_needed" xsi:type="string">Loyaltylion\Core\Model\Admin\SettingsNotice</item>
                 <item name="loyaltylion_changes_not_sent" xsi:type="string">Loyaltylion\Core\Model\Admin\UnsentChangesNotice</item>
+                <item name="loyaltylion_send_job_not_running" xsi:type="string">Loyaltylion\Core\Model\Admin\CronNotice</item>
             </argument>
         </arguments>
     </type>

@@ -220,6 +220,20 @@ class Outbox
         ];
     }
 
+    /**
+     * @return string|null when the row that has been ready to send the longest became ready, in UTC
+     */
+    public function oldestDueAt(): ?string
+    {
+        $select = $this->db()->select()
+            ->from($this->table(), [new \Zend_Db_Expr('MIN(available_at)')])
+            ->where('state IN (?)', [self::WAITING, self::HELD])
+            ->where('available_at <= CURRENT_TIMESTAMP');
+        $at = $this->db()->fetchOne($select);
+
+        return $at ? (string) $at : null;
+    }
+
     public function countParked(): int
     {
         $select = $this->db()->select()
