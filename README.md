@@ -63,6 +63,15 @@ token replaces the 1.x secret that signs shoppers in. The Magento admin shows a 
 that still need any of the three. The upgrade encrypts the 1.x secret, and saving a website's new settings removes
 it.
 
+The upgrade also changes what the LoyaltyLion integration may access, so Magento deletes it and registers it again
+with the status Reset. LoyaltyLion's calls to the store are refused until someone approves it again: under
+System > Extensions > Integrations, select Activate next to LoyaltyLion and allow access, then connect the store in
+the LoyaltyLion window that opens. Until then the admin shows a system message that says so.
+
+Going back to 1.x is not supported. Module 1.x reads its secret as plain text, so once the upgrade has encrypted or
+removed it, 1.x can't sign shoppers in or send orders until the secret is entered again in its settings. Orders and
+customers still waiting in the outbox are not sent, and tier discount rules give no discount.
+
 ## Looking after it
 
 - Removing the module with `bin/magento module:uninstall --remove-data Loyaltylion_Core` removes its data too: the
