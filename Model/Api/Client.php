@@ -18,6 +18,12 @@ class Client
 {
     private const TIMEOUT_SECONDS = 10;
 
+    /**
+     * Names the Magento website a call is sent for, so LoyaltyLion can refuse a Site ID entered for another website
+     * of the store, which would otherwise write this website's orders and customers to that website's site.
+     */
+    public const WEBSITE_HEADER = 'X-LoyaltyLion-Magento-Website';
+
     /** One for every call, so a run of sends reuses its connection to LoyaltyLion. */
     private ?ClientInterface $http = null;
 
@@ -48,6 +54,9 @@ class Client
                 'User-Agent' => $this->userAgent(),
             ],
         ];
+        if ($connection->websiteId !== null) {
+            $options['headers'][self::WEBSITE_HEADER] = (string) $connection->websiteId;
+        }
         if ($body !== null) {
             $options['json'] = $body;
         }

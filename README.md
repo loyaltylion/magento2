@@ -48,6 +48,10 @@ scope, set:
 
 The store's cron must be running (`bin/magento cron:run`), or nothing is sent.
 
+Every call the module makes to LoyaltyLion names the website it is sent for, in the `X-LoyaltyLion-Magento-Website`
+header. LoyaltyLion refuses a Site ID that belongs to another website of the store, and that website's changes are
+held until its Site ID is put right.
+
 ### Upgrading from 1.x
 
 Module 1.x connected a website with a token and secret. After upgrading, the storefront keeps working on those.

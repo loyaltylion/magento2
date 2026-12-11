@@ -13,6 +13,8 @@ class Connection
      * @param string|null $signingKey the SDK secret token, or the site secret a store upgraded from
      *                                module 1.x still holds until its SDK secret token is entered
      * @param bool $connectedByOldModule the website holds module 1.x's token and secret
+     * @param int|null $websiteId the Magento website these settings were read for, or null when they were read for
+     *                            the current request's website
      */
     public function __construct(
         public readonly ?int $siteId,
@@ -25,7 +27,8 @@ class Connection
         public readonly string $platformHost,
         public readonly bool $addsFreeProductsToCart = false,
         public readonly bool $connectedByOldModule = false,
-        public readonly bool $hasSdkToken = false
+        public readonly bool $hasSdkToken = false,
+        public readonly ?int $websiteId = null
     ) {
     }
 

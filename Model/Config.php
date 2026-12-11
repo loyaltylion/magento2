@@ -46,7 +46,8 @@ class Config
             (string) $this->value('platform_host', $websiteId),
             $this->scopeConfig->isSetFlag(self::FREE_PRODUCT_CART, ScopeInterface::SCOPE_WEBSITE, $websiteId),
             $oldToken !== null && $oldSecret !== null,
-            $sdkToken !== null
+            $sdkToken !== null,
+            is_numeric($websiteId) ? (int) $websiteId : null
         );
     }
 
