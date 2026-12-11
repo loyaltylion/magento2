@@ -192,7 +192,7 @@ class FreeProductTest extends TestCase
         $paid = $this->line(4, null, 1.0, 60.0);
         $quote = $this->quote([$unchecked, $ended, $spent, $paid]);
         $this->rewardCoupon->method('isSpent')->willReturnCallback(static fn ($code) => $code === 'SPENT');
-        $this->claims->method('find')->willReturnCallback(
+        $this->claims->method('findForOrder')->willReturnCallback(
             static fn ($websiteId, $customerId, $kind, $id) => match ($id) {
                 'UNCHECKED' => null,
                 'ENDED' => ['outcome' => 'unavailable', 'reason' => 'expired'],
@@ -219,7 +219,7 @@ class FreeProductTest extends TestCase
         $orderedElsewhere = $this->line(2, 'session:ORDERED');
         $quote = $this->quote([$live, $orderedElsewhere]);
         $this->takenByAnotherCart = ['session:ORDERED'];
-        $this->claims->method('find')->willReturn(['outcome' => 'available', 'sku' => 'GIFT']);
+        $this->claims->method('findForOrder')->willReturn(['outcome' => 'available', 'sku' => 'GIFT']);
 
         $quote->expects($this->once())->method('removeItem')->with(2);
 
@@ -230,7 +230,7 @@ class FreeProductTest extends TestCase
     public function testAnOrderWhoseRewardsAreAllStillAllowedIsLeftAlone(): void
     {
         $quote = $this->quote([$this->line(1, 'session:LIVE'), $this->line(2, null, 1.0, 60.0)]);
-        $this->claims->method('find')->willReturn([
+        $this->claims->method('findForOrder')->willReturn([
             'outcome' => 'available',
             'sku' => 'GIFT',
             'minimum_requirements' => ['cost' => 50],

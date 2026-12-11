@@ -32,6 +32,27 @@ class ClaimedFreeProductsTest extends TestCase
         $this->assertSame($outcome, $answer['outcome'] ?? null);
     }
 
+    public function testTheOrderCheckAsksAPathOfItsOwn(): void
+    {
+        $connection = $this->createMock(Connection::class);
+        $connection->method('sendsChanges')->willReturn(true);
+        $config = $this->createMock(Config::class);
+        $config->method('forWebsite')->willReturn($connection);
+        $client = $this->createMock(Client::class);
+        $paths = [];
+        $client->method('send')->willReturnCallback(function ($connection, $method, $path) use (&$paths) {
+            $paths[] = $path;
+
+            return new Response(200, '{"outcome":"unavailable","reason":"not_found"}');
+        });
+
+        $claims = new ClaimedFreeProducts($config, $client, $this->createMock(LoggerInterface::class));
+        $claims->find(1, 7, ClaimedFreeProducts::SESSION, 'AB12');
+        $claims->findForOrder(1, 7, ClaimedFreeProducts::SESSION, 'AB12');
+
+        $this->assertSame(['/customers/7/cart_sessions/AB12', '/customers/7/cart_sessions/AB12/for_order'], $paths);
+    }
+
     public static function answers(): array
     {
         return [

@@ -318,7 +318,12 @@ class FreeProduct
 
     private function loyaltyLionRefuses(Quote $quote, string $kind, string $id): bool
     {
-        $answer = $this->claims->find($quote->getStore()->getWebsiteId(), $quote->getCustomerId(), $kind, $id);
+        $answer = $this->claims->findForOrder(
+            $quote->getStore()->getWebsiteId(),
+            $quote->getCustomerId(),
+            $kind,
+            $id
+        );
         if ($answer === null) {
             return false;
         }
