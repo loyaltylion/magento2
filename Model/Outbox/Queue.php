@@ -22,14 +22,15 @@ class Queue
     /**
      * @param int|string|null $entityId
      * @param int|string|null $websiteId
+     * @param bool $bulk see Outbox::add
      */
-    public function add(string $kind, $entityId, $websiteId, ?array $payload = null): void
+    public function add(string $kind, $entityId, $websiteId, ?array $payload = null, bool $bulk = false): void
     {
         // This runs inside the shopper's or the admin's own save, which must
         // go through whatever happens here.
         try {
             if ($entityId && $this->config->forWebsite($websiteId)->queuesChanges()) {
-                $this->outbox->add($kind, (int) $entityId, (int) $websiteId, $payload);
+                $this->outbox->add($kind, (int) $entityId, (int) $websiteId, $payload, $bulk);
             }
         } catch (\Throwable $e) {
             $this->logger->error('[LoyaltyLion] Could not queue a change: ' . $e->getMessage());

@@ -32,8 +32,11 @@ class Outbox
 
     /**
      * @param array|null $payload only for a row whose entity can't be read again when it is sent
+     * @param bool $bulk for a change the customer triggers noted, which may come thousands at a time from an
+     *                   import: the row waits behind every other row of its website. A row that is also added
+     *                   without it stops waiting.
      */
-    public function add(string $kind, int $entityId, int $websiteId, ?array $payload = null): void
+    public function add(string $kind, int $entityId, int $websiteId, ?array $payload = null, bool $bulk = false): void
     {
         $this->db()->insertOnDuplicate(
             $this->table(),
@@ -42,9 +45,11 @@ class Outbox
                 'entity_id' => $entityId,
                 'website_id' => $websiteId,
                 'payload' => $payload === null ? null : json_encode($payload),
+                'bulk' => (int) $bulk,
             ],
             [
                 'payload',
+                'bulk' => new \Zend_Db_Expr('LEAST(bulk, VALUES(bulk))'),
                 'state' => new \Zend_Db_Expr($this->db()->quote(self::WAITING)),
                 'attempts' => new \Zend_Db_Expr('0'),
                 'version' => new \Zend_Db_Expr('version + 1'),
@@ -70,7 +75,7 @@ class Outbox
     }
 
     /**
-     * @return array[] one website's rows ready to send, oldest first
+     * @return array[] one website's rows ready to send, oldest first, with bulk rows after all the others
      */
     public function due(int $websiteId, int $limit): array
     {
@@ -79,7 +84,7 @@ class Outbox
             ->where('website_id = ?', $websiteId)
             ->where('state IN (?)', [self::WAITING, self::HELD])
             ->where('available_at <= CURRENT_TIMESTAMP')
-            ->order('available_at ASC')
+            ->order(['bulk ASC', 'available_at ASC'])
             ->limit($limit);
 
         return $this->db()->fetchAll($select);

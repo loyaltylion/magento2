@@ -74,6 +74,39 @@ class OutboxTest extends TestCase
         $this->outbox->retryParked(2, verdictsToo: false);
     }
 
+    public function testBulkRowsAreSentAfterEveryOtherRowOfTheWebsite(): void
+    {
+        $select = $this->createMock(Select::class);
+        foreach (['from', 'where', 'limit'] as $method) {
+            $select->method($method)->willReturnSelf();
+        }
+        $this->db->method('select')->willReturn($select);
+        $this->db->method('fetchAll')->willReturn([]);
+
+        $select->expects($this->once())->method('order')->with(['bulk ASC', 'available_at ASC'])->willReturnSelf();
+
+        $this->outbox->due(1, 200);
+    }
+
+    public function testARowAddedWithoutBulkStopsWaitingBehindOthersAndOneAddedWithBulkKeepsItsPlace(): void
+    {
+        $added = [];
+        $this->db->method('quote')->willReturnArgument(0);
+        $this->db->method('insertOnDuplicate')->willReturnCallback(
+            static function ($table, array $row, array $update) use (&$added) {
+                $added[] = [$row['bulk'], (string) $update['bulk']];
+
+                return 1;
+            }
+        );
+
+        $this->outbox->add(Outbox::CUSTOMER, 7, 1);
+        $this->outbox->add(Outbox::CUSTOMER, 7, 1, null, true);
+
+        // A merged row takes the lower of its own value and the one added, so normal (0) wins over bulk (1).
+        $this->assertSame([[0, 'LEAST(bulk, VALUES(bulk))'], [1, 'LEAST(bulk, VALUES(bulk))']], $added);
+    }
+
     /**
      * @dataProvider latestHolds
      */

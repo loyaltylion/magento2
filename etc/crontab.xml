@@ -2,6 +2,9 @@
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Cron:etc/crontab.xsd">
     <group id="loyaltylion">
+        <job name="loyaltylion_queue_customer_changes" instance="Loyaltylion\Core\Cron\QueueCustomerChanges" method="execute">
+            <schedule>* * * * *</schedule>
+        </job>
         <job name="loyaltylion_send_outbox" instance="Loyaltylion\Core\Cron\SendOutbox" method="execute">
             <schedule>* * * * *</schedule>
         </job>

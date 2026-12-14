@@ -39,6 +39,9 @@ class Capabilities
     /** Sends a customer's group with every change to them, a change of group included */
     public const CUSTOMER_GROUP = 'customer_group';
 
+    /** Sends a customer's tags from the `loyaltylion_tags` attribute, also when an import or another system set them */
+    public const CUSTOMER_TAGS = 'customer_tags';
+
     /**
      * Takes each member's tier entitlement through the module's REST route, and has the cart price rule condition
      * that reads it
@@ -71,6 +74,7 @@ class Capabilities
         return [
             self::CONNECTION_SETUP,
             self::CUSTOMER_GROUP,
+            self::CUSTOMER_TAGS,
             self::CUSTOMER_TIER,
             self::LOYALTY_PAGE_SETUP,
             self::NEWSLETTER_SIGNUP,

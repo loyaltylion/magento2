@@ -66,4 +66,26 @@
             </argument>
         </arguments>
     </type>
+    <type name="Magento\Framework\Mview\View\CollectionInterface">
+        <plugin name="loyaltylion_keep_customer_changes_view" type="Loyaltylion\Core\Plugin\KeepCustomerChangesView"/>
+    </type>
+    <!-- Columns a sign-in or a password reset writes, which no customer is sent
+         with, so they don't note a change to queue -->
+    <type name="Magento\Framework\Mview\View\Subscription">
+        <arguments>
+            <argument name="ignoredUpdateColumnsBySubscription" xsi:type="array">
+                <item name="loyaltylion_customer_changes" xsi:type="array">
+                    <item name="customer_entity" xsi:type="array">
+                        <item name="password_hash" xsi:type="boolean">true</item>
+                        <item name="rp_token" xsi:type="boolean">true</item>
+                        <item name="rp_token_created_at" xsi:type="boolean">true</item>
+                        <item name="failures_num" xsi:type="boolean">true</item>
+                        <item name="first_failure" xsi:type="boolean">true</item>
+                        <item name="lock_expires" xsi:type="boolean">true</item>
+                        <item name="session_cutoff" xsi:type="boolean">true</item>
+                    </item>
+                </item>
+            </argument>
+        </arguments>
+    </type>
 </config>

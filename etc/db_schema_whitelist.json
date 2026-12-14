@@ -11,7 +11,8 @@
             "available_at": true,
             "created_at": true,
             "last_error": true,
-            "payload": true
+            "payload": true,
+            "bulk": true
         },
         "index": {
             "LOYALTYLION_OUTBOX_STATE_AVAILABLE_AT": true
@@ -47,6 +48,16 @@
             "PRIMARY": true,
             "LOYALTYLION_TIER_ENTITLEMENT_CUSTOMER_ID_CUSTOMER_ENTITY_ENTITY_ID": true,
             "LOYALTYLION_TIER_ENTITLEMENT_WEBSITE_ID_STORE_WEBSITE_WEBSITE_ID": true
+        }
+    },
+    "loyaltylion_sent_customer": {
+        "column": {
+            "customer_id": true,
+            "state_hash": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "LOYALTYLION_SENT_CUSTOMER_CUSTOMER_ID_CUSTOMER_ENTITY_ENTITY_ID": true
         }
     }
 }

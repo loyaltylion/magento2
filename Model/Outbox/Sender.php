@@ -34,6 +34,7 @@ class Sender
         private readonly CustomerRepositoryInterface $customers,
         private readonly OrderState $orderState,
         private readonly CustomerState $customerState,
+        private readonly SentCustomers $sentCustomers,
         private readonly LockManagerInterface $lock,
         private readonly LoggerInterface $logger,
         private readonly DateTime $clock
@@ -175,7 +176,8 @@ class Sender
             return Outcome::HELD;
         }
 
-        $response = $this->request($row, $connection, $timeout);
+        $body = null;
+        $response = $this->request($row, $connection, $timeout, $body);
         if ($response === null) {
             $this->outbox->sent($row);
 
@@ -188,6 +190,7 @@ class Sender
         switch ($outcome) {
             case Outcome::SENT:
                 $this->outbox->sent($row);
+                $this->noteCustomer($row, $body, $response);
                 break;
             case Outcome::HELD:
                 $this->outbox->hold($row, self::HOLD_SECONDS, self::NOT_LAUNCHED);
@@ -231,36 +234,71 @@ class Sender
     }
 
     /**
+     * Records the state a customer LoyaltyLion took was sent in. After an
+     * order, queues its customer if LoyaltyLion has never taken their state,
+     * so a customer it first meets through an order gets their tags and group
+     * then rather than with their next change.
+     */
+    private function noteCustomer(array $row, ?array $body, Response $response): void
+    {
+        if ($body === null) {
+            return;
+        }
+
+        if ($row['kind'] === Outbox::CUSTOMER || $row['kind'] === Outbox::CUSTOMER_REGISTERED) {
+            // LoyaltyLion keeps nothing for a customer it doesn't know yet.
+            if (($response->json()['outcome'] ?? null) !== 'not_found') {
+                $this->sentCustomers->record((int) $row['entity_id'], $body);
+            }
+
+            return;
+        }
+
+        // OrderState leaves customer_id out for a guest.
+        $customerId = (int) ($body['customer_id'] ?? 0);
+        if ($row['kind'] === Outbox::ORDER && $customerId && !$this->sentCustomers->wasSent($customerId)) {
+            $this->outbox->add(Outbox::CUSTOMER, $customerId, (int) $row['website_id']);
+        }
+    }
+
+    /**
+     * @param array|null $body set to what was sent, for a row that sends an order or a customer
      * @return Response|null null when the entity no longer exists, so there is nothing to send
      */
-    private function request(array $row, Connection $connection, int $timeout): ?Response
+    private function request(array $row, Connection $connection, int $timeout, ?array &$body = null): ?Response
     {
         $id = (int) $row['entity_id'];
 
         try {
             switch ($row['kind']) {
                 case Outbox::ORDER:
+                    $body = $this->orderState->of($this->orders->get($id));
+
                     return $this->client->send(
                         $connection,
                         'PUT',
                         '/orders/' . $id,
-                        $this->orderState->of($this->orders->get($id)),
+                        $body,
                         $timeout
                     );
                 case Outbox::CUSTOMER:
+                    $body = $this->customerState->of($this->customers->getById($id));
+
                     return $this->client->send(
                         $connection,
                         'PUT',
                         '/customers/' . $id,
-                        $this->customerState->of($this->customers->getById($id)),
+                        $body,
                         $timeout
                     );
                 case Outbox::CUSTOMER_REGISTERED:
+                    $body = $this->customerState->of($this->customers->getById($id));
+
                     return $this->client->send(
                         $connection,
                         'POST',
                         '/customers/' . $id . '/registration',
-                        $this->customerState->of($this->customers->getById($id)),
+                        $body,
                         $timeout
                     );
                 case Outbox::NEWSLETTER_SIGNUP:

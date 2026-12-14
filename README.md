@@ -36,6 +36,16 @@ Magento 2.4.4 and later, PHP 8.1 and later.
   "Subtotal less than 0", a line that is never true, so the rule gives nobody a discount once the module is disabled
   or removed; the module refuses to switch on a rule that has the condition anywhere else. LoyaltyLion also writes the tier's name to the `loyaltylion_tier` customer
   attribute, for display and filtering only.
+- **Sends each customer's tags.** The "LoyaltyLion tags" field on a customer holds their tags, separated by commas.
+  LoyaltyLion keeps them as it keeps a Shopify store's customer tags, for conditional tiers and customer filters. An
+  admin sets it on the customer's page or in the Customers grid, and the REST API, an import or another system can
+  set the `loyaltylion_tags` attribute too.
+- **Hears of a change to a customer however it was made.** Triggers on the customer tables note every change,
+  including one an import or direct SQL makes without an event the module could hear, and a cron job in the
+  `loyaltylion` group queues those customers each minute. They are sent after every other waiting change, so an
+  import of thousands of customers never holds up an order; a small import reaches LoyaltyLion within a few minutes.
+  A customer whose current state LoyaltyLion already has isn't sent again. When LoyaltyLion first meets a customer
+  through their order, the module sends the customer as well, so their tags and group arrive with it.
 
 The module draws no loyalty UI of its own and holds no rules about points or rewards.
 
@@ -80,8 +90,9 @@ customers still waiting in the outbox are not sent, and tier discount rules give
 ## Looking after it
 
 - Removing the module with `bin/magento module:uninstall --remove-data Loyaltylion_Core` removes its data too: the
-  outbox, its record of used rewards, the members' tier entitlements, its settings, the `loyaltylion_tier` customer
-  attribute and the LoyaltyLion integration. Tier discount rules stay but give no discount, and Magento logs an
+  outbox, its record of used rewards, the members' tier entitlements, its record of what each customer was last sent
+  as, its triggers on the customer tables, its settings, the `loyaltylion_tier` and `loyaltylion_tags` customer
+  attributes and the LoyaltyLion integration. Tier discount rules stay but give no discount, and Magento logs an
   error each time it loads one without the module: delete them or switch them off.
 - `bin/magento loyaltylion:outbox:send` sends what is waiting now and prints what is left:
   `waiting`, `parked` and `oldest_waiting_at`.
@@ -109,6 +120,10 @@ customers still waiting in the outbox are not sent, and tier discount rules give
   before LoyaltyLion has that order.
 - `loyaltylion_tier_entitlement`: each member's LoyaltyLion tier on each website, which their tier discount
   follows. It holds one small row for each member in a tier.
+- `loyaltylion_sent_customer`: a hash of the state each customer was last sent to LoyaltyLion in, one small row for
+  each customer sent.
+- `loyaltylion_customer_changes_cl`: the customers the triggers saw change. The module's cron job clears what it has
+  queued.
 
 ## Working on the module
 
