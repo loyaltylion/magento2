@@ -11,6 +11,11 @@ Magento 2.4.4 and later, PHP 8.1 and later.
   currency and the IP address it was placed from. Adding a free product to the cart, and placing an order that holds
   one, wait on LoyaltyLion to check it, and the order confirmation page sends its order straight away; each of these
   calls gives up after three seconds.
+- **Waits for a new account's email to be confirmed, where the store asks for that.** LoyaltyLion gives a new
+  account the points its email address earned as a guest. With "Require Emails Confirmation" on (Stores >
+  Configuration > Customers > Customer Configuration > Create New Account Options), the module tells LoyaltyLion
+  about a registration only once the shopper has confirmed the address, so nobody collects another person's points
+  by registering their address. We recommend turning it on. With it off, a registration is sent straight away.
 - **Shows the loyalty program on the storefront.** Every page loads LoyaltyLion's SDK and signs the shopper in to
   it. It works on Luma and on Hyvä. A headless storefront reads the same signed proof from GraphQL
   (`customer { loyaltylion_auth { customer_id email date token } }`).
