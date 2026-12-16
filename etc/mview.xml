@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Mview/etc/mview.xsd">
+    <!-- Not in the "indexer" group, which Magento's indexer cron processes:
+         the module's own cron job does (Model/Outbox/CustomerChanges). -->
+    <view id="loyaltylion_customer_changes" group="loyaltylion"
+          class="Loyaltylion\Core\Model\Outbox\QueueChangedCustomers">
+        <subscriptions>
+            <!-- Every field a customer is sent with, the group included -->
+            <table name="customer_entity" entity_column="entity_id"/>
+            <!-- The loyaltylion_tags attribute -->
+            <table name="customer_entity_text" entity_column="entity_id"/>
+        </subscriptions>
+    </view>
+</config>

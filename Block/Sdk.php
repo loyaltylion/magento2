@@ -1,37 +1,51 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Loyaltylion\Core\Block;
 
-class Sdk extends \Magento\Framework\View\Element\Template
-{
-    private $_config;
+use Loyaltylion\Core\Model\Config;
+use Loyaltylion\Core\Model\Connection;
+use Loyaltylion\Core\Model\Storefront\Placements;
+use Magento\Customer\Model\Context as CustomerContext;
+use Magento\Framework\App\Http\Context as HttpContext;
+use Magento\Framework\View\Element\Template;
+use Magento\Framework\View\Element\Template\Context;
 
+class Sdk extends Template
+{
     public function __construct(
-        \Magento\Framework\View\Element\Template\Context $context,
-        \Loyaltylion\Core\Helper\Config $config,
+        Context $context,
+        private readonly Config $config,
+        private readonly Placements $placements,
+        private readonly HttpContext $httpContext,
         array $data = []
     ) {
         parent::__construct($context, $data);
-        $this->_config = $config;
     }
 
-    public function isEnabled($token, $secret)
+    /**
+     * Nothing on a page that only wants the SDK for a placement the merchant
+     * has off, as the checkout does.
+     */
+    protected function _toHtml()
     {
-        return $this->_config->isEnabled($token, $secret);
+        $placement = (string) $this->getData('needs_placement');
+
+        return $placement === '' || $this->placements->isOn($placement) ? parent::_toHtml() : '';
     }
 
-    public function getCredentialsForContext()
+    public function getConnection(): Connection
     {
-        return $this->_config->getCredentialsForContext();
+        return $this->config->forWebsite();
     }
 
-    public function getLoaderUrl()
+    /**
+     * Whether a customer is signed in, as Magento's full page cache knows it:
+     * the cache keeps a separate copy of the page for signed-in customers.
+     */
+    public function isSignedIn(): bool
     {
-        return $this->_config->getLoaderUrl();
-    }
-
-    public function getSdkHost()
-    {
-        return $this->_config->getSdkHost();
+        return (bool) $this->httpContext->getValue(CustomerContext::CONTEXT_AUTH);
     }
 }
