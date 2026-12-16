@@ -10,11 +10,25 @@ use GuzzleHttp\Psr7\Response as HttpResponse;
 use Loyaltylion\Core\Model\Api\Client;
 use Loyaltylion\Core\Model\Connection;
 use Magento\Framework\App\ProductMetadataInterface;
+use Magento\Framework\Code\Generator\Io;
+use Magento\Framework\Filesystem\Driver\File;
 use Magento\Framework\Module\PackageInfo;
+use Magento\Framework\TestFramework\Unit\Autoloader\FactoryGenerator;
+use Magento\Framework\TestFramework\Unit\Autoloader\GeneratedClassesAutoloader;
 use PHPUnit\Framework\TestCase;
 
 class ClientTest extends TestCase
 {
+    public static function setUpBeforeClass(): void
+    {
+        // Magento generates ClientFactory in a store. Nothing does where the tests run without one, as in CI.
+        if (!class_exists(ClientFactory::class)) {
+            $generated = sys_get_temp_dir() . '/loyaltylion-generated-' . getmypid();
+            (new GeneratedClassesAutoloader([new FactoryGenerator()], new Io(new File(), $generated)))
+                ->load(ClientFactory::class);
+        }
+    }
+
     public function testACallNamesTheWebsiteItIsSentFor(): void
     {
         $this->assertSame(['2'], $this->headersSent(2)[Client::WEBSITE_HEADER] ?? null);

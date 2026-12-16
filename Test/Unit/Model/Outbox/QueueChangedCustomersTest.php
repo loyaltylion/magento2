@@ -59,9 +59,11 @@ class QueueChangedCustomersTest extends TestCase
         $customerState = $this->createMock(CustomerState::class);
         $customerState->method('of')->willReturnCallback(static fn ($customer) => ['id' => $customer->getId()]);
         $config = $this->createMock(Config::class);
-        $config->method('forWebsite')->willReturnCallback(static fn ($websiteId) => (int) $websiteId === 1
-            ? new Connection(15, 'token', 'pat_key', 'secret', 'api', 'sdk', 'static', 'platform')
-            : new Connection(null, null, null, null, 'api', 'sdk', 'static', 'platform'));
+        $connected = new Connection(15, 'token', 'pat_key', 'secret', 'api', 'sdk', 'static', 'platform');
+        $notConnected = new Connection(null, null, null, null, 'api', 'sdk', 'static', 'platform');
+        $config->method('forWebsite')->willReturnCallback(
+            static fn ($websiteId) => (int) $websiteId === 1 ? $connected : $notConnected
+        );
 
         return new QueueChangedCustomers(
             $customers,

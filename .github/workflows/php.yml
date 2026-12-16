@@ -31,6 +31,9 @@ jobs:
         run: composer update --prefer-dist --no-progress
         env:
           COMPOSER_AUTH: ${{ secrets.MAGENTO_MARKETPLACE_AUTH }}
+          # Magento's older releases, the only ones PHP 8.1 can install, pin packages
+          # with security advisories, which Composer otherwise refuses to install.
+          COMPOSER_POLICY_ADVISORIES_BLOCK: "0"
 
       - name: Run linters
         run: ./vendor/bin/phpcs -ns .
