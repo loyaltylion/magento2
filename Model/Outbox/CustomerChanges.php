@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Loyaltylion\Core\Model\Outbox;
 
+use Magento\Framework\Mview\View\ChangelogTableNotExistsException;
 use Magento\Framework\Mview\ViewFactory;
 use Magento\Framework\Mview\ViewInterface;
 
@@ -54,6 +55,12 @@ class CustomerChanges
     {
         $view = $this->view();
         $view->unsubscribe();
+        try {
+            // Before 2.4.8, Magento's unsubscribe leaves the table.
+            $view->getChangelog()->drop();
+        } catch (ChangelogTableNotExistsException $e) { // phpcs:ignore Magento2.CodeAnalysis.EmptyBlock.DetectedCatch
+            // Magento has dropped it already.
+        }
         $view->getState()->delete();
     }
 
